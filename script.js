@@ -1,3 +1,33 @@
+// Автоматическое перенаправление на выбранный язык
+(function() {
+    const currentLang = document.documentElement.lang || 'ru';
+    const savedLang = localStorage.getItem('site_lang');
+    const path = window.location.pathname;
+
+    // Если сохранён другой язык и мы не на странице с этим языком
+    if (savedLang && savedLang !== currentLang) {
+        if (savedLang === 'en' && !path.includes('/en/')) {
+            // Перенаправляем на английскую версию
+            window.location.href = '/en' + (path === '/' ? '/index.html' : path);
+        } else if (savedLang === 'ru' && path.includes('/en/')) {
+            // Перенаправляем на русскую версию
+            const newPath = path.replace('/en/', '/');
+            window.location.href = newPath === '/' ? '/index.html' : newPath;
+        }
+    }
+})();
+
+// Сохраняем выбор языка при клике на кнопку RU/EN
+document.querySelectorAll('.lang-switch').forEach(function(link) {
+    link.addEventListener('click', function() {
+        const href = this.getAttribute('href');
+        if (href.includes('/en/')) {
+            localStorage.setItem('site_lang', 'en');
+        } else {
+            localStorage.setItem('site_lang', 'ru');
+        }
+    });
+});
 document.addEventListener('DOMContentLoaded', function() {
 
     function showToast(message, type = 'success') {
@@ -12,11 +42,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 3500);
     }
 
-    // ---- Тексты интерфейса: берутся из window.I18N (lang/ru|en/js.php), запасной вариант - русский ----
     const I18N = (window.I18N && typeof window.I18N === 'object') ? window.I18N : {};
     const t = (key, fallback) => (typeof I18N[key] === 'string' && I18N[key] !== '') ? I18N[key] : fallback;
 
-    // ---- Отправка заявки на наш сервер (Laravel: POST /lead -> LeadController) ----
     const LEAD_URL = window.LEAD_URL || '/lead';
 
     function getCsrfToken() {
